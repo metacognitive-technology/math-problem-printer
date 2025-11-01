@@ -11,13 +11,14 @@ A web application that generates customizable multiplication problem worksheets 
   - Implemented responsive two-column layout (desktop) and single-column (mobile)
   - Implemented PDF generation backend with PDFKit
   - Fixed multi-page pagination for problem grids and answer keys
+  - **Enhanced pagination logic to ensure complete problems fit on each page** - checks `y + rowHeight > maxY` to account for full problem height
   - Enabled buffer pages and proper page numbering on all pages
   - Added separate answer key PDF download endpoint and UI controls
   - Implemented mixed operations support (addition, subtraction, multiplication, division)
   - Extended Problem schema from multiplication-specific to unified operation type
   - Updated problem generation logic to handle all four operations intelligently
   - Added operation selector UI with checkboxes in advanced options
-  - Completed end-to-end testing with successful PDF generation for mixed operations
+  - Completed end-to-end testing with successful PDF generation for mixed operations and 50-problem worksheets
 
 ## Project Architecture
 

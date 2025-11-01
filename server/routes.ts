@@ -52,7 +52,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const x = 72 + col * 100;
         const y = answerCurrentY + answerCurrentRow * answerRowHeight;
 
-        if (y > answerMaxY) {
+        // Check if the entire answer (including its height) will fit on the page
+        if (y + answerRowHeight > answerMaxY) {
           doc.addPage();
           answerCurrentY = 72;
           answerCurrentRow = 0;
@@ -147,7 +148,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const x = 72 + col * columnWidth;
         const y = currentY + currentRow * rowHeight;
 
-        if (y > maxY) {
+        // Check if the entire problem (including its height) will fit on the page
+        if (y + rowHeight > maxY) {
           doc.addPage();
           currentY = 72;
           currentRow = 0;
@@ -181,7 +183,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const x = 72 + col * 100;
           const y = answerCurrentY + answerCurrentRow * answerRowHeight;
 
-          if (y > answerMaxY) {
+          // Check if the entire answer (including its height) will fit on the page
+          if (y + answerRowHeight > answerMaxY) {
             doc.addPage();
             answerCurrentY = 72;
             answerCurrentRow = 0;
