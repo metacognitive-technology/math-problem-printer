@@ -1,4 +1,4 @@
-import { WorksheetConfig, MultiplicationProblem } from "@shared/schema";
+import { WorksheetConfig, Problem, OperationType } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useEffect, useState, useMemo } from "react";
 import { ZoomIn, ZoomOut, Download } from "lucide-react";
@@ -105,46 +105,49 @@ export function WorksheetPreview({ config }: WorksheetPreviewProps) {
             }}
             data-testid="problems-grid"
           >
-            {problems.map((problem, index) => (
-              <div
-                key={index}
-                className="flex items-center gap-2"
-                data-testid={`problem-${index}`}
-              >
-                {config.layout === "horizontal" ? (
-                  <>
-                    <span className="text-muted-foreground font-medium min-w-[2ch] text-right">
-                      {index + 1}.
-                    </span>
-                    <span className="font-semibold">{problem.multiplicand}</span>
-                    <span className="text-muted-foreground">×</span>
-                    <span className="font-semibold">{problem.multiplier}</span>
-                    <span className="text-muted-foreground">=</span>
-                    <div className="border-b-2 border-dotted border-muted-foreground/50 min-w-[3ch] h-6" />
-                  </>
-                ) : (
-                  <div className="flex flex-col items-end gap-1">
-                    <span className="text-muted-foreground text-xs font-medium self-start">
-                      {index + 1}.
-                    </span>
-                    <div className="text-right space-y-0.5">
-                      <div className="font-semibold">
-                        {problem.multiplicand}
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <span className="text-muted-foreground">×</span>
-                        <span className="font-semibold">
-                          {problem.multiplier}
-                        </span>
-                      </div>
-                      <div className="border-t-2 border-muted-foreground/70 pt-1 min-w-[4ch]">
-                        <div className="h-5" />
+            {problems.map((problem, index) => {
+              const symbol = getOperationSymbol(problem.operation);
+              return (
+                <div
+                  key={index}
+                  className="flex items-center gap-2"
+                  data-testid={`problem-${index}`}
+                >
+                  {config.layout === "horizontal" ? (
+                    <>
+                      <span className="text-muted-foreground font-medium min-w-[2ch] text-right">
+                        {index + 1}.
+                      </span>
+                      <span className="font-semibold">{problem.operand1}</span>
+                      <span className="text-muted-foreground">{symbol}</span>
+                      <span className="font-semibold">{problem.operand2}</span>
+                      <span className="text-muted-foreground">=</span>
+                      <div className="border-b-2 border-dotted border-muted-foreground/50 min-w-[3ch] h-6" />
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-end gap-1">
+                      <span className="text-muted-foreground text-xs font-medium self-start">
+                        {index + 1}.
+                      </span>
+                      <div className="text-right space-y-0.5">
+                        <div className="font-semibold">
+                          {problem.operand1}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="text-muted-foreground">{symbol}</span>
+                          <span className="font-semibold">
+                            {problem.operand2}
+                          </span>
+                        </div>
+                        <div className="border-t-2 border-muted-foreground/70 pt-1 min-w-[4ch]">
+                          <div className="h-5" />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            ))}
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           <div className="text-center text-xs text-muted-foreground pt-8 border-t-2 border-dashed border-border">
@@ -187,51 +190,97 @@ export function WorksheetPreview({ config }: WorksheetPreviewProps) {
   );
 }
 
-function generateProblems(config: WorksheetConfig): MultiplicationProblem[] {
-  const { minTable, maxTable, problemCount, orderType } = config;
+function getOperationSymbol(op: OperationType): string {
+  const symbols = {
+    addition: "+",
+    subtraction: "−",
+    multiplication: "×",
+    division: "÷",
+  };
+  return symbols[op];
+}
+
+function generateProblems(config: WorksheetConfig): Problem[] {
+  const { minTable, maxTable, problemCount, orderType, operations } = config;
   const count = parseInt(problemCount);
-  const problems: MultiplicationProblem[] = [];
+  const problems: Problem[] = [];
 
   const tables: number[] = [];
   for (let i = minTable; i <= maxTable; i++) {
     tables.push(i);
   }
 
+  const seededRandom = createSeededRandom(
+    minTable * 1000 + maxTable * 100 + count
+  );
+
   if (orderType === "sequential") {
     let problemsGenerated = 0;
-    let multiplierIndex = 0;
+    let operandIndex = 0;
+    let opIndex = 0;
 
     while (problemsGenerated < count) {
       for (const table of tables) {
         if (problemsGenerated >= count) break;
-        const multiplier = (multiplierIndex % 12) + 1;
-        problems.push({
-          multiplicand: table,
-          multiplier: multiplier,
-          answer: table * multiplier,
-        });
-        problemsGenerated++;
+        const operation = operations[opIndex % operations.length];
+        const operand2 = (operandIndex % 12) + 1;
+        
+        const problem = createProblem(table, operand2, operation);
+        if (problem) {
+          problems.push(problem);
+          problemsGenerated++;
+        }
+        
+        opIndex++;
       }
-      multiplierIndex++;
+      operandIndex++;
     }
   } else {
-    const seededRandom = createSeededRandom(
-      minTable * 1000 + maxTable * 100 + count
-    );
-
     for (let i = 0; i < count; i++) {
-      const multiplicand =
-        tables[Math.floor(seededRandom() * tables.length)];
-      const multiplier = Math.floor(seededRandom() * 12) + 1;
-      problems.push({
-        multiplicand,
-        multiplier,
-        answer: multiplicand * multiplier,
-      });
+      const operation = operations[Math.floor(seededRandom() * operations.length)];
+      const operand1 = tables[Math.floor(seededRandom() * tables.length)];
+      const operand2 = Math.floor(seededRandom() * 12) + 1;
+      
+      const problem = createProblem(operand1, operand2, operation);
+      if (problem) {
+        problems.push(problem);
+      }
     }
   }
 
   return problems;
+}
+
+function createProblem(operand1: number, operand2: number, operation: OperationType): Problem | null {
+  let answer: number;
+  
+  switch (operation) {
+    case "addition":
+      answer = operand1 + operand2;
+      break;
+    case "subtraction":
+      if (operand1 < operand2) {
+        [operand1, operand2] = [operand2, operand1];
+      }
+      answer = operand1 - operand2;
+      break;
+    case "multiplication":
+      answer = operand1 * operand2;
+      break;
+    case "division":
+      answer = operand1;
+      operand1 = operand1 * operand2;
+      break;
+    default:
+      return null;
+  }
+  
+  return {
+    operand1,
+    operand2,
+    operation,
+    answer,
+  };
 }
 
 function createSeededRandom(seed: number) {

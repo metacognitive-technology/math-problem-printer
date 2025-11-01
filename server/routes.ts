@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { worksheetConfigSchema, type WorksheetConfig, type MultiplicationProblem } from "@shared/schema";
+import { worksheetConfigSchema, type WorksheetConfig, type Problem, type OperationType } from "@shared/schema";
 import PDFDocument from "pdfkit";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -219,69 +219,118 @@ export async function registerRoutes(app: Express): Promise<Server> {
   return httpServer;
 }
 
+function getOperationSymbol(op: OperationType): string {
+  const symbols = {
+    addition: "+",
+    subtraction: "−",
+    multiplication: "×",
+    division: "÷",
+  };
+  return symbols[op];
+}
+
 function drawProblem(
   doc: typeof PDFDocument.prototype,
-  problem: MultiplicationProblem,
+  problem: Problem,
   index: number,
   x: number,
   y: number,
   config: WorksheetConfig,
   fontSize: number
 ) {
+  const symbol = getOperationSymbol(problem.operation);
+  
   if (config.layout === "horizontal") {
-    doc.text(`${index + 1}. ${problem.multiplicand} × ${problem.multiplier} = _______`, x, y);
+    doc.text(`${index + 1}. ${problem.operand1} ${symbol} ${problem.operand2} = _______`, x, y);
   } else {
     doc.text(`${index + 1}.`, x, y);
-    doc.text(`  ${problem.multiplicand}`, x + 15, y + 12, { align: "right", width: 40 });
-    doc.text(`× ${problem.multiplier}`, x + 15, y + 24, { align: "right", width: 40 });
+    doc.text(`  ${problem.operand1}`, x + 15, y + 12, { align: "right", width: 40 });
+    doc.text(`${symbol} ${problem.operand2}`, x + 15, y + 24, { align: "right", width: 40 });
     doc.moveTo(x + 15, y + 38).lineTo(x + 60, y + 38).stroke();
   }
 }
 
-function generateProblems(config: WorksheetConfig): MultiplicationProblem[] {
-  const { minTable, maxTable, problemCount, orderType } = config;
+function generateProblems(config: WorksheetConfig): Problem[] {
+  const { minTable, maxTable, problemCount, orderType, operations } = config;
   const count = parseInt(problemCount);
-  const problems: MultiplicationProblem[] = [];
+  const problems: Problem[] = [];
 
   const tables: number[] = [];
   for (let i = minTable; i <= maxTable; i++) {
     tables.push(i);
   }
 
+  const seededRandom = createSeededRandom(
+    minTable * 1000 + maxTable * 100 + count
+  );
+
   if (orderType === "sequential") {
     let problemsGenerated = 0;
-    let multiplierIndex = 0;
+    let operandIndex = 0;
+    let opIndex = 0;
 
     while (problemsGenerated < count) {
       for (const table of tables) {
         if (problemsGenerated >= count) break;
-        const multiplier = (multiplierIndex % 12) + 1;
-        problems.push({
-          multiplicand: table,
-          multiplier: multiplier,
-          answer: table * multiplier,
-        });
-        problemsGenerated++;
+        const operation = operations[opIndex % operations.length];
+        const operand2 = (operandIndex % 12) + 1;
+        
+        const problem = createProblem(table, operand2, operation);
+        if (problem) {
+          problems.push(problem);
+          problemsGenerated++;
+        }
+        
+        opIndex++;
       }
-      multiplierIndex++;
+      operandIndex++;
     }
   } else {
-    const seededRandom = createSeededRandom(
-      minTable * 1000 + maxTable * 100 + count
-    );
-
     for (let i = 0; i < count; i++) {
-      const multiplicand = tables[Math.floor(seededRandom() * tables.length)];
-      const multiplier = Math.floor(seededRandom() * 12) + 1;
-      problems.push({
-        multiplicand,
-        multiplier,
-        answer: multiplicand * multiplier,
-      });
+      const operation = operations[Math.floor(seededRandom() * operations.length)];
+      const operand1 = tables[Math.floor(seededRandom() * tables.length)];
+      const operand2 = Math.floor(seededRandom() * 12) + 1;
+      
+      const problem = createProblem(operand1, operand2, operation);
+      if (problem) {
+        problems.push(problem);
+      }
     }
   }
 
   return problems;
+}
+
+function createProblem(operand1: number, operand2: number, operation: OperationType): Problem | null {
+  let answer: number;
+  
+  switch (operation) {
+    case "addition":
+      answer = operand1 + operand2;
+      break;
+    case "subtraction":
+      if (operand1 < operand2) {
+        [operand1, operand2] = [operand2, operand1];
+      }
+      answer = operand1 - operand2;
+      break;
+    case "multiplication":
+      answer = operand1 * operand2;
+      break;
+    case "division":
+      answer = operand1;
+      operand1 = operand1 * operand2;
+      break;
+    default:
+      return null;
+  }
+  
+  return {
+    operand1,
+    operand2,
+    operation,
+    answer,
+  };
 }
 
 function createSeededRandom(seed: number) {

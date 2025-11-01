@@ -19,6 +19,7 @@ export default function Home() {
     includeAnswerKey: false,
     layout: "horizontal",
     fontSize: "medium",
+    operations: ["multiplication"],
   });
 
   return (

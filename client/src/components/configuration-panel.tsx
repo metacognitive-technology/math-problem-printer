@@ -296,6 +296,42 @@ export function ConfigurationPanel({
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent className="space-y-4 pt-4">
+            <div className="space-y-3">
+              <Label className="text-sm font-medium uppercase tracking-wide">
+                Operations
+              </Label>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { value: "addition", label: "Addition (+)", symbol: "+" },
+                  { value: "subtraction", label: "Subtraction (−)", symbol: "−" },
+                  { value: "multiplication", label: "Multiplication (×)", symbol: "×" },
+                  { value: "division", label: "Division (÷)", symbol: "÷" },
+                ].map((op) => (
+                  <div key={op.value} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`op-${op.value}`}
+                      checked={config.operations.includes(op.value as any)}
+                      onCheckedChange={(checked) => {
+                        const newOps = checked
+                          ? [...config.operations, op.value as any]
+                          : config.operations.filter((o) => o !== op.value);
+                        if (newOps.length > 0) {
+                          updateConfig({ operations: newOps as any });
+                        }
+                      }}
+                      data-testid={`checkbox-op-${op.value}`}
+                    />
+                    <Label
+                      htmlFor={`op-${op.value}`}
+                      className="text-sm font-medium cursor-pointer"
+                    >
+                      {op.symbol}
+                    </Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <div className="flex items-center space-x-3">
               <Checkbox
                 id="answer-key"

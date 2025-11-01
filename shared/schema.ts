@@ -8,9 +8,19 @@ export const worksheetConfigSchema = z.object({
   includeAnswerKey: z.boolean().default(false),
   layout: z.enum(["horizontal", "vertical"]).default("horizontal"),
   fontSize: z.enum(["small", "medium", "large"]).default("medium"),
+  operations: z.array(z.enum(["addition", "subtraction", "multiplication", "division"])).default(["multiplication"]),
 });
 
 export type WorksheetConfig = z.infer<typeof worksheetConfigSchema>;
+
+export type OperationType = "addition" | "subtraction" | "multiplication" | "division";
+
+export interface Problem {
+  operand1: number;
+  operand2: number;
+  operation: OperationType;
+  answer: number;
+}
 
 export interface MultiplicationProblem {
   multiplicand: number;
@@ -20,6 +30,6 @@ export interface MultiplicationProblem {
 
 export interface WorksheetData {
   config: WorksheetConfig;
-  problems: MultiplicationProblem[];
+  problems: Problem[];
   generatedAt: Date;
 }
