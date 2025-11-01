@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Download, Eye } from "lucide-react";
+import { Download, Eye, FileText } from "lucide-react";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -78,8 +78,53 @@ export function ConfigurationPanel({
     },
   });
 
+  const generateAnswerKeyMutation = useMutation({
+    mutationFn: async (worksheetConfig: WorksheetConfig) => {
+      const response = await fetch("/api/generate-answer-key", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(worksheetConfig),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to generate answer key PDF");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `answer-key-${Date.now()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      return true;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success!",
+        description: "Your answer key PDF has been downloaded.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to generate answer key. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleGeneratePdf = () => {
     generatePdfMutation.mutate(config);
+  };
+
+  const handleGenerateAnswerKey = () => {
+    generateAnswerKeyMutation.mutate(config);
   };
 
   const updateConfig = (updates: Partial<WorksheetConfig>) => {
@@ -359,6 +404,27 @@ export function ConfigurationPanel({
               </>
             )}
           </Button>
+          {config.includeAnswerKey && (
+            <Button
+              onClick={handleGenerateAnswerKey}
+              disabled={generateAnswerKeyMutation.isPending}
+              variant="outline"
+              className="w-full h-12"
+              data-testid="button-generate-answer-key"
+            >
+              {generateAnswerKeyMutation.isPending ? (
+                <>
+                  <div className="h-4 w-4 mr-2 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <FileText className="mr-2 h-5 w-5" />
+                  Download Answer Key Only
+                </>
+              )}
+            </Button>
+          )}
           <Button
             variant="outline"
             className="w-full h-12 sm:hidden"

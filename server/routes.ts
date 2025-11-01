@@ -5,6 +5,86 @@ import { worksheetConfigSchema, type WorksheetConfig, type MultiplicationProblem
 import PDFDocument from "pdfkit";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  app.post("/api/generate-answer-key", async (req, res) => {
+    try {
+      const config = worksheetConfigSchema.parse(req.body);
+      const problems = generateProblems(config);
+
+      const doc = new PDFDocument({
+        size: "LETTER",
+        margins: {
+          top: 72,
+          bottom: 72,
+          left: 72,
+          right: 72,
+        },
+        bufferPages: true,
+      });
+
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="answer-key-${Date.now()}.pdf"`
+      );
+
+      doc.pipe(res);
+
+      doc.fontSize(18).font("Helvetica-Bold").text("Answer Key", {
+        align: "center",
+      });
+
+      doc.moveDown(0.5);
+      doc.fontSize(12).font("Helvetica").text(`${config.problemCount} Problems: ${config.minTable}×1 to ${config.maxTable}×12`, {
+        align: "center",
+      });
+
+      doc.moveDown(1.5);
+      doc.fontSize(10).font("Courier");
+
+      const answersPerRow = 5;
+      let answerCurrentY = doc.y;
+      let answerCurrentRow = 0;
+      const answerRowHeight = 20;
+      const answerMaxY = doc.page.height - 100;
+
+      problems.forEach((problem, index) => {
+        const col = index % answersPerRow;
+        const x = 72 + col * 100;
+        const y = answerCurrentY + answerCurrentRow * answerRowHeight;
+
+        if (y > answerMaxY) {
+          doc.addPage();
+          answerCurrentY = 72;
+          answerCurrentRow = 0;
+        }
+
+        const actualY = answerCurrentY + answerCurrentRow * answerRowHeight;
+        doc.text(`${index + 1}. ${problem.answer}`, x, actualY);
+
+        if (col === answersPerRow - 1) {
+          answerCurrentRow++;
+        }
+      });
+
+      const range = doc.bufferedPageRange();
+      for (let i = range.start; i < range.start + range.count; i++) {
+        doc.switchToPage(i);
+        doc
+          .fontSize(8)
+          .font("Helvetica")
+          .text(`Page ${i + 1}`, 72, doc.page.height - 50, {
+            align: "center",
+            width: doc.page.width - 144,
+          });
+      }
+
+      doc.end();
+    } catch (error) {
+      console.error("Error generating answer key PDF:", error);
+      res.status(400).json({ error: "Failed to generate answer key PDF" });
+    }
+  });
+
   app.post("/api/generate-pdf", async (req, res) => {
     try {
       const config = worksheetConfigSchema.parse(req.body);
