@@ -83,9 +83,14 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
+        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
         serif: ["var(--font-serif)"],
-        mono: ["var(--font-mono)"],
+        mono: ["Courier New", "monospace"],
+      },
+      fontSize: {
+        'worksheet-sm': '0.875rem',
+        'worksheet-md': '1rem',
+        'worksheet-lg': '1.125rem',
       },
       keyframes: {
         "accordion-down": {
