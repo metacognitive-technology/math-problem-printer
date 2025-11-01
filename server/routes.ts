@@ -41,43 +41,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       doc.moveDown(1.5);
       doc.fontSize(10).font("Courier");
 
+      const problemCount = parseInt(config.problemCount);
       const answersPerRow = 5;
-      let answerCurrentY = doc.y;
-      let answerCurrentRow = 0;
-      const answerRowHeight = 20;
-      const answerMaxY = doc.page.height - 100;
+      const answerCurrentY = doc.y;
+      const totalAnswerRows = Math.ceil(problemCount / answersPerRow);
+      const answerAvailableHeight = doc.page.height - answerCurrentY - 100;
+      const answerRowHeight = Math.min(20, answerAvailableHeight / totalAnswerRows);
 
       problems.forEach((problem, index) => {
+        const row = Math.floor(index / answersPerRow);
         const col = index % answersPerRow;
         const x = 72 + col * 100;
-        const y = answerCurrentY + answerCurrentRow * answerRowHeight;
-
-        // Check if the entire answer (including its height) will fit on the page
-        if (y + answerRowHeight > answerMaxY) {
-          doc.addPage();
-          answerCurrentY = 72;
-          answerCurrentRow = 0;
-        }
-
-        const actualY = answerCurrentY + answerCurrentRow * answerRowHeight;
-        doc.text(`${index + 1}. ${problem.answer}`, x, actualY);
-
-        if (col === answersPerRow - 1) {
-          answerCurrentRow++;
-        }
+        const y = answerCurrentY + row * answerRowHeight;
+        
+        doc.text(`${index + 1}. ${problem.answer}`, x, y);
       });
-
-      const range = doc.bufferedPageRange();
-      for (let i = range.start; i < range.start + range.count; i++) {
-        doc.switchToPage(i);
-        doc
-          .fontSize(8)
-          .font("Helvetica")
-          .text(`Page ${i + 1}`, 72, doc.page.height - 50, {
-            align: "center",
-            width: doc.page.width - 144,
-          });
-      }
 
       doc.end();
     } catch (error) {
@@ -134,33 +112,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let currentY = doc.y;
       const pageWidth = doc.page.width - 144;
-      const problemsPerRow = parseInt(config.problemCount) <= 20 ? 2 : 3;
+      const availableHeight = doc.page.height - currentY - 100;
+      
+      // Calculate optimal columns and rows to fit on single page
+      const problemCount = parseInt(config.problemCount);
+      const baseRowHeight = config.layout === "vertical" ? 60 : 35;
+      
+      let problemsPerRow = 2;
+      if (problemCount === 10) problemsPerRow = 2;
+      else if (problemCount === 20) problemsPerRow = 3;
+      else if (problemCount === 30) problemsPerRow = 4;
+      else if (problemCount === 50) problemsPerRow = 5;
+      
+      const totalRows = Math.ceil(problemCount / problemsPerRow);
+      const rowHeight = Math.min(baseRowHeight, availableHeight / totalRows);
       const columnWidth = pageWidth / problemsPerRow;
-      const rowHeight = config.layout === "vertical" ? 60 : 35;
-      const maxY = doc.page.height - 100;
 
       doc.fontSize(fontSize).font("Courier");
 
-      let currentRow = 0;
-
       problems.forEach((problem, index) => {
+        const row = Math.floor(index / problemsPerRow);
         const col = index % problemsPerRow;
         const x = 72 + col * columnWidth;
-        const y = currentY + currentRow * rowHeight;
+        const y = currentY + row * rowHeight;
 
-        // Check if the entire problem (including its height) will fit on the page
-        if (y + rowHeight > maxY) {
-          doc.addPage();
-          currentY = 72;
-          currentRow = 0;
-        }
-
-        const actualY = currentY + currentRow * rowHeight;
-        drawProblem(doc, problem, index, x, actualY, config, fontSize);
-
-        if (col === problemsPerRow - 1) {
-          currentRow++;
-        }
+        drawProblem(doc, problem, index, x, y, config, fontSize);
       });
 
       if (config.includeAnswerKey) {
@@ -173,42 +149,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         doc.fontSize(10).font("Courier");
 
         const answersPerRow = 5;
-        let answerCurrentY = doc.y;
-        let answerCurrentRow = 0;
-        const answerRowHeight = 20;
-        const answerMaxY = doc.page.height - 100;
+        const answerCurrentY = doc.y;
+        const totalAnswerRows = Math.ceil(problemCount / answersPerRow);
+        const answerAvailableHeight = doc.page.height - answerCurrentY - 100;
+        const answerRowHeight = Math.min(20, answerAvailableHeight / totalAnswerRows);
 
         problems.forEach((problem, index) => {
+          const row = Math.floor(index / answersPerRow);
           const col = index % answersPerRow;
           const x = 72 + col * 100;
-          const y = answerCurrentY + answerCurrentRow * answerRowHeight;
-
-          // Check if the entire answer (including its height) will fit on the page
-          if (y + answerRowHeight > answerMaxY) {
-            doc.addPage();
-            answerCurrentY = 72;
-            answerCurrentRow = 0;
-          }
-
-          const actualY = answerCurrentY + answerCurrentRow * answerRowHeight;
-          doc.text(`${index + 1}. ${problem.answer}`, x, actualY);
-
-          if (col === answersPerRow - 1) {
-            answerCurrentRow++;
-          }
+          const y = answerCurrentY + row * answerRowHeight;
+          
+          doc.text(`${index + 1}. ${problem.answer}`, x, y);
         });
-      }
-
-      const range = doc.bufferedPageRange();
-      for (let i = range.start; i < range.start + range.count; i++) {
-        doc.switchToPage(i);
-        doc
-          .fontSize(8)
-          .font("Helvetica")
-          .text(`Page ${i + 1}`, 72, doc.page.height - 50, {
-            align: "center",
-            width: doc.page.width - 144,
-          });
       }
 
       doc.end();
