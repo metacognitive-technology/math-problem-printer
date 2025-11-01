@@ -4,7 +4,7 @@
 A web application that generates customizable multiplication problem worksheets as downloadable PDF files. Perfect for teachers and parents creating math practice sheets for students.
 
 ## Recent Changes
-- **Nov 1, 2025**: Complete MVP implementation
+- **Nov 1, 2025**: Complete MVP implementation + Phase 2 enhancements
   - Created schema for worksheet configuration with Zod validation
   - Built complete frontend with configuration panel and live preview
   - Designed professional, paper-like worksheet preview
@@ -12,7 +12,12 @@ A web application that generates customizable multiplication problem worksheets 
   - Implemented PDF generation backend with PDFKit
   - Fixed multi-page pagination for problem grids and answer keys
   - Enabled buffer pages and proper page numbering on all pages
-  - Completed end-to-end testing with successful PDF generation
+  - Added separate answer key PDF download endpoint and UI controls
+  - Implemented mixed operations support (addition, subtraction, multiplication, division)
+  - Extended Problem schema from multiplication-specific to unified operation type
+  - Updated problem generation logic to handle all four operations intelligently
+  - Added operation selector UI with checkboxes in advanced options
+  - Completed end-to-end testing with successful PDF generation for mixed operations
 
 ## Project Architecture
 
@@ -46,6 +51,7 @@ server/
    - Times table range selection (1-12)
    - Problem count options (10, 20, 30, 50)
    - Random or sequential problem ordering
+   - Multiple operation types (addition, subtraction, multiplication, division)
    - Advanced options: answer key, layout style, font size
 
 2. **Live Preview**
@@ -53,25 +59,38 @@ server/
    - Professional paper-like styling with 8.5x11 aspect ratio
    - Header area for name, date, and score
    - Dashed border indicating printable area
+   - Dynamic problem display with operation symbols (+ − × ÷)
 
 3. **PDF Generation** (Backend)
    - Server-side PDF creation using PDFKit
    - Professional formatting matching preview
    - Downloadable and printable worksheets
+   - Separate answer key PDF download option
+   - Multi-page pagination support
 
 ### Data Model
 - **WorksheetConfig**: Configuration settings for worksheet generation
-  - minTable, maxTable: Range of times tables (1-12)
+  - minTable, maxTable: Range of numbers (1-12)
   - problemCount: Number of problems (10, 20, 30, or 50)
   - orderType: Random or sequential ordering
+  - operations: Array of enabled operations (addition, subtraction, multiplication, division)
   - includeAnswerKey: Whether to include answer key
   - layout: Horizontal or vertical problem display
   - fontSize: Small, medium, or large
 
-- **MultiplicationProblem**: Individual problem structure
-  - multiplicand: First number
-  - multiplier: Second number
-  - answer: Product
+- **Problem**: Unified problem structure for all operations
+  - operand1: First number
+  - operand2: Second number
+  - operation: Type of operation (OperationType)
+  - answer: Result
+  
+- **OperationType**: "addition" | "subtraction" | "multiplication" | "division"
+
+### Problem Generation Logic
+- **Addition**: operand1 + operand2 = answer
+- **Subtraction**: Ensures larger - smaller (auto-swaps if needed)
+- **Multiplication**: operand1 × operand2 = answer
+- **Division**: Creates from multiplication (e.g., 3×4=12 becomes 12÷4=3 for whole number results)
 
 ### Design System
 - **Typography**: Inter font family
@@ -81,9 +100,13 @@ server/
 - **Layout**: Responsive grid with sticky configuration panel on desktop
 
 ### API Endpoints
-- `POST /api/generate-pdf` - Generates and returns PDF file
+- `POST /api/generate-pdf` - Generates complete worksheet PDF with problems (and optional answer key)
   - Request body: WorksheetConfig
-  - Response: PDF file URL for download
+  - Response: PDF file for download
+  
+- `POST /api/generate-answer-key` - Generates answer-key-only PDF
+  - Request body: WorksheetConfig
+  - Response: PDF file for download
 
 ## User Preferences
 - Focus on educational utility and clarity
