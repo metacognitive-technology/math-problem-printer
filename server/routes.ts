@@ -196,7 +196,7 @@ function drawProblem(
   const symbol = getOperationSymbol(problem.operation);
   
   if (config.layout === "horizontal") {
-    doc.text(`${index + 1}. ${problem.operand1} ${symbol} ${problem.operand2} = _______`, x, y);
+    doc.text(`${index + 1}. ${problem.operand1} ${symbol} ${problem.operand2} = ____`, x, y);
   } else {
     // Right-justify vertical problems within the column
     const problemWidth = 50;
