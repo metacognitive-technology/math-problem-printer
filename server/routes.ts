@@ -110,11 +110,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       doc.moveDown(1.5);
 
-      let currentY = doc.y;
+      const headerStartY = doc.y;
       const leftMargin = 72;
       const rightMargin = 72;
       const pageWidth = doc.page.width - leftMargin - rightMargin;
-      const availableHeight = doc.page.height - currentY - 80;
       
       // Fixed 3 columns with decent margins
       const problemCount = parseInt(config.problemCount);
@@ -122,15 +121,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const columnGap = 30;
       const columnWidth = (pageWidth - (problemsPerRow - 1) * columnGap) / problemsPerRow;
       
-      const totalRows = Math.ceil(problemCount / problemsPerRow);
-      const baseRowHeight = config.layout === "vertical" ? 65 : 30;
-      const rowHeight = Math.min(baseRowHeight, availableHeight / totalRows);
+      // For vertical layout: max 30 problems per page (10 rows × 3 cols)
+      // with decent spacing between answer line and next problem
+      const maxProblemsPerPage = config.layout === "vertical" ? 30 : problemCount;
+      const rowHeight = config.layout === "vertical" ? 60 : 30;
 
       doc.fontSize(fontSize).font("Courier");
 
+      let currentPage = 0;
+      let currentY = headerStartY;
+
       problems.forEach((problem, index) => {
-        const row = Math.floor(index / problemsPerRow);
-        const col = index % problemsPerRow;
+        const pageIndex = Math.floor(index / maxProblemsPerPage);
+        const indexOnPage = index % maxProblemsPerPage;
+        
+        // Add new page if needed
+        if (pageIndex > currentPage) {
+          doc.addPage();
+          currentPage = pageIndex;
+          currentY = 72;
+        }
+        
+        const row = Math.floor(indexOnPage / problemsPerRow);
+        const col = indexOnPage % problemsPerRow;
         const x = leftMargin + col * (columnWidth + columnGap);
         const y = currentY + row * rowHeight;
 
