@@ -115,15 +115,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const rightMargin = 72;
       const pageWidth = doc.page.width - leftMargin - rightMargin;
       
-      // Fixed 3 columns with decent margins
+      // Fixed columns with decent margins (4 for vertical, 3 for horizontal)
       const problemCount = parseInt(config.problemCount);
-      const problemsPerRow = 3;
+      const problemsPerRow = config.layout === "vertical" ? 4 : 3;
       const columnGap = 30;
       const columnWidth = (pageWidth - (problemsPerRow - 1) * columnGap) / problemsPerRow;
       
-      // For vertical layout: max 30 problems per page (10 rows × 3 cols)
+      // For vertical layout: max 40 problems per page (10 rows × 4 cols)
       // with decent spacing between answer line and next problem
-      const maxProblemsPerPage = config.layout === "vertical" ? 30 : problemCount;
+      const maxProblemsPerPage = config.layout === "vertical" ? 40 : problemCount;
       const rowHeight = config.layout === "vertical" ? 60 : 30;
 
       doc.fontSize(fontSize).font("Courier");
