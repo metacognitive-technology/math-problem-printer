@@ -121,8 +121,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const columnGap = 30;
       const columnWidth = (pageWidth - (problemsPerRow - 1) * columnGap) / problemsPerRow;
       
-      // For vertical layout: max 40 problems (10 rows × 4 cols), single page only
-      const maxProblems = config.layout === "vertical" ? 40 : problemCount;
+      // For vertical layout: max 36 problems (9 rows × 4 cols), single page only
+      const maxProblems = config.layout === "vertical" ? 36 : problemCount;
       const actualProblems = problems.slice(0, maxProblems);
       const rowHeight = config.layout === "vertical" ? 60 : 30;
 
