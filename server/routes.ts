@@ -121,8 +121,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const columnGap = 30;
       const columnWidth = (pageWidth - (problemsPerRow - 1) * columnGap) / problemsPerRow;
       
-      // For vertical layout: max 36 problems (9 rows × 4 cols), single page only
-      const maxProblems = config.layout === "vertical" ? 36 : problemCount;
+      // For vertical layout: max 40 problems (10 rows × 4 cols), single page only
+      const maxProblems = config.layout === "vertical" ? 40 : problemCount;
       const actualProblems = problems.slice(0, maxProblems);
       const rowHeight = config.layout === "vertical" ? 60 : 30;
 
@@ -198,14 +198,14 @@ function drawProblem(
   if (config.layout === "horizontal") {
     doc.text(`${index + 1}. ${problem.operand1} ${symbol} ${problem.operand2} = ____`, x, y);
   } else {
-    // Right-justify vertical problems within the column
+    // Right-justify vertical problems within the column, problem number on same line as first operand
     const problemWidth = 50;
     const rightX = x + columnWidth - problemWidth;
     
     doc.text(`${index + 1}.`, x, y);
-    doc.text(`${problem.operand1}`, rightX, y + 12, { align: "right", width: problemWidth });
-    doc.text(`${symbol} ${problem.operand2}`, rightX, y + 24, { align: "right", width: problemWidth });
-    doc.moveTo(rightX, y + 38).lineTo(rightX + problemWidth, y + 38).stroke();
+    doc.text(`${problem.operand1}`, rightX, y, { align: "right", width: problemWidth });
+    doc.text(`${symbol} ${problem.operand2}`, rightX, y + 12, { align: "right", width: problemWidth });
+    doc.moveTo(rightX, y + 26).lineTo(rightX + problemWidth, y + 26).stroke();
   }
 }
 

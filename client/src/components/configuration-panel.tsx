@@ -253,7 +253,7 @@ export function ConfigurationPanel({
             <Alert className="mt-3" data-testid="alert-vertical-limit">
               <AlertTriangle className="h-4 w-4" />
               <AlertDescription>
-                Vertical layout is limited to 36 problems per page. Your PDF will contain 36 problems.
+                Vertical layout is limited to 40 problems per page. Your PDF will contain 40 problems.
               </AlertDescription>
             </Alert>
           )}
