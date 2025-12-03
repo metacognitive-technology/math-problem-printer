@@ -121,31 +121,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const columnGap = 30;
       const columnWidth = (pageWidth - (problemsPerRow - 1) * columnGap) / problemsPerRow;
       
-      // For vertical layout: max 40 problems per page (10 rows × 4 cols)
-      // with decent spacing between answer line and next problem
-      const maxProblemsPerPage = config.layout === "vertical" ? 40 : problemCount;
+      // For vertical layout: max 36 problems (9 rows × 4 cols), single page only
+      const maxProblems = config.layout === "vertical" ? 36 : problemCount;
+      const actualProblems = problems.slice(0, maxProblems);
       const rowHeight = config.layout === "vertical" ? 60 : 30;
 
       doc.fontSize(fontSize).font("Courier");
 
-      let currentPage = 0;
-      let currentY = headerStartY;
-
-      problems.forEach((problem, index) => {
-        const pageIndex = Math.floor(index / maxProblemsPerPage);
-        const indexOnPage = index % maxProblemsPerPage;
-        
-        // Add new page if needed
-        if (pageIndex > currentPage) {
-          doc.addPage();
-          currentPage = pageIndex;
-          currentY = 72;
-        }
-        
-        const row = Math.floor(indexOnPage / problemsPerRow);
-        const col = indexOnPage % problemsPerRow;
+      actualProblems.forEach((problem, index) => {
+        const row = Math.floor(index / problemsPerRow);
+        const col = index % problemsPerRow;
         const x = leftMargin + col * (columnWidth + columnGap);
-        const y = currentY + row * rowHeight;
+        const y = headerStartY + row * rowHeight;
 
         drawProblem(doc, problem, index, x, y, config, fontSize, columnWidth);
       });

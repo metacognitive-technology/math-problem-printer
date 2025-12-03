@@ -4,7 +4,8 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Download, Eye, FileText } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Download, Eye, FileText, AlertTriangle } from "lucide-react";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -247,6 +248,15 @@ export function ConfigurationPanel({
               </div>
             ))}
           </RadioGroup>
+          
+          {config.problemCount === "50" && config.layout === "vertical" && (
+            <Alert className="mt-3" data-testid="alert-vertical-limit">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription>
+                Vertical layout is limited to 36 problems per page. Your PDF will contain 36 problems.
+              </AlertDescription>
+            </Alert>
+          )}
         </div>
 
         <div className="space-y-3">
