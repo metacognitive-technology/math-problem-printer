@@ -11,8 +11,9 @@ A web application that generates customizable multiplication problem worksheets 
   - Implemented responsive two-column layout (desktop) and single-column (mobile)
   - Implemented PDF generation backend with PDFKit
   - **Implemented single-page output with dynamic layout scaling** - all problems fit on one page regardless of count
-  - Adaptive column layout: 2 columns (10 problems), 3 columns (20), 4 columns (30), 5 columns (50)
+  - Fixed 3-column layout with 30px column gaps for clean, readable spacing
   - Dynamic row height scaling to utilize available page space efficiently
+  - Right-justified vertical problems within their column for professional appearance
   - Added separate answer key PDF download endpoint and UI controls
   - Implemented mixed operations support (addition, subtraction, multiplication, division)
   - Extended Problem schema from multiplication-specific to unified operation type

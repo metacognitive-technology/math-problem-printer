@@ -111,32 +111,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       doc.moveDown(1.5);
 
       let currentY = doc.y;
-      const pageWidth = doc.page.width - 144;
-      const availableHeight = doc.page.height - currentY - 100;
+      const leftMargin = 72;
+      const rightMargin = 72;
+      const pageWidth = doc.page.width - leftMargin - rightMargin;
+      const availableHeight = doc.page.height - currentY - 80;
       
-      // Calculate optimal columns and rows to fit on single page
+      // Fixed 3 columns with decent margins
       const problemCount = parseInt(config.problemCount);
-      const baseRowHeight = config.layout === "vertical" ? 60 : 35;
-      
-      let problemsPerRow = 2;
-      if (problemCount === 10) problemsPerRow = 2;
-      else if (problemCount === 20) problemsPerRow = 3;
-      else if (problemCount === 30) problemsPerRow = 4;
-      else if (problemCount === 50) problemsPerRow = 5;
+      const problemsPerRow = 3;
+      const columnGap = 30;
+      const columnWidth = (pageWidth - (problemsPerRow - 1) * columnGap) / problemsPerRow;
       
       const totalRows = Math.ceil(problemCount / problemsPerRow);
+      const baseRowHeight = config.layout === "vertical" ? 65 : 30;
       const rowHeight = Math.min(baseRowHeight, availableHeight / totalRows);
-      const columnWidth = pageWidth / problemsPerRow;
 
       doc.fontSize(fontSize).font("Courier");
 
       problems.forEach((problem, index) => {
         const row = Math.floor(index / problemsPerRow);
         const col = index % problemsPerRow;
-        const x = 72 + col * columnWidth;
+        const x = leftMargin + col * (columnWidth + columnGap);
         const y = currentY + row * rowHeight;
 
-        drawProblem(doc, problem, index, x, y, config, fontSize);
+        drawProblem(doc, problem, index, x, y, config, fontSize, columnWidth);
       });
 
       if (config.includeAnswerKey) {
@@ -192,17 +190,22 @@ function drawProblem(
   x: number,
   y: number,
   config: WorksheetConfig,
-  fontSize: number
+  fontSize: number,
+  columnWidth: number = 120
 ) {
   const symbol = getOperationSymbol(problem.operation);
   
   if (config.layout === "horizontal") {
     doc.text(`${index + 1}. ${problem.operand1} ${symbol} ${problem.operand2} = _______`, x, y);
   } else {
+    // Right-justify vertical problems within the column
+    const problemWidth = 50;
+    const rightX = x + columnWidth - problemWidth;
+    
     doc.text(`${index + 1}.`, x, y);
-    doc.text(`  ${problem.operand1}`, x + 15, y + 12, { align: "right", width: 40 });
-    doc.text(`${symbol} ${problem.operand2}`, x + 15, y + 24, { align: "right", width: 40 });
-    doc.moveTo(x + 15, y + 38).lineTo(x + 60, y + 38).stroke();
+    doc.text(`${problem.operand1}`, rightX, y + 12, { align: "right", width: problemWidth });
+    doc.text(`${symbol} ${problem.operand2}`, rightX, y + 24, { align: "right", width: problemWidth });
+    doc.moveTo(rightX, y + 38).lineTo(rightX + problemWidth, y + 38).stroke();
   }
 }
 
