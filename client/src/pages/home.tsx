@@ -28,7 +28,7 @@ export default function Home() {
         <div className="container flex h-16 items-center justify-between max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">
-              Multiplication Worksheet Generator
+              Math Problem Printer
             </h1>
           </div>
           <div className="flex items-center gap-2">
@@ -80,7 +80,7 @@ export default function Home() {
       <footer className="border-t py-6 md:py-8">
         <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-            <p>&copy; {new Date().getFullYear()} Multiplication Worksheet Generator</p>
+            <p>&copy; {new Date().getFullYear()} Math Problem Printer</p>
             <div className="flex gap-4">
               <a
                 href="#"

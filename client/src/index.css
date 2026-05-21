@@ -76,7 +76,7 @@
   --chart-4: 28 80% 52%;
   --chart-5: 340 75% 55%;
 
-  --font-sans: Inter, system-ui, -apple-system, sans-serif;
+  --font-sans: system-ui, -apple-system, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: 'Courier New', monospace;
   --radius: .5rem; /* 8px */
